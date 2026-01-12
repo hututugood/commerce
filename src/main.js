@@ -6,9 +6,12 @@ import App from './App.vue'
 import router from './router'
 import { lazyLoader } from '@/directive/index.js'
 import { componentsPlugin } from '@/components/index'
-const app = createApp(App)
+import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 
-app.use(createPinia())
+const app = createApp(App)
+const pinia = createPinia()
+pinia.use(piniaPluginPersistedstate)
+app.use(pinia)
 app.use(router)
 app.use(lazyLoader)
 app.use(componentsPlugin)
