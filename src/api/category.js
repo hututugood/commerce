@@ -9,3 +9,13 @@ export const getTopCategoryAPI = (id) => {
     }
   })
 }
+export const getCategoryFilterAPI = (id) => {
+  return request.get('/category/sub/filter',{
+    params:{
+      id
+    }
+  })
+}
+export const getSubCategoryAPI = (data) => {
+  return request.post('/category/goods/temporary',data)
+}
