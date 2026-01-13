@@ -3,6 +3,9 @@ import { getDetail } from '@/api/detail'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 import DetailHot from '@/views/Detail/components/DetailHot.vue'
+import { useCartStore } from '@/stores/cart'
+import { ElMessage } from 'element-plus'
+const cartStore = useCartStore()
 const goods = ref({})
 const route = useRoute()
 const getDetailList = async () => {
@@ -12,6 +15,37 @@ const getDetailList = async () => {
  goods.value = res.result
 }
 getDetailList()
+let skuObj = {}
+const skuChange = (sku) => {
+  console.log(sku)
+  skuObj = sku
+}
+
+
+const num = ref(1)
+const cartChange = (num) => {
+  console.log(num)
+}
+//添加购物车
+const addCart = () => {
+  if(skuObj.skuId) {
+    // 规则已经选择，触发action
+    cartStore.addCart({
+      id:goods.value.id,
+      name:goods.value.name,
+      picture:goods.value.mainPictures[0],
+      price:goods.value.price,
+      count:num.value,
+      skuId:skuObj.skuId,
+      attrsText:skuObj.specsText,
+      selected:true
+    })
+    ElMessage({type:'success',message:'添加成功'})
+  }else{
+    // 提示用户没有选择好物品
+    ElMessage.warning('请选择物品规格')
+  }
+}
 </script>
 
 <template>
@@ -84,10 +118,10 @@ getDetailList()
               <!-- sku组件 -->
               <SKU :goods="goods" @change="skuChange"></SKU>
               <!-- 数据组件 -->
-
+              <el-input-number v-model="num"  @change="cartChange" />
               <!-- 按钮组件 -->
               <div>
-                <el-button size="large" class="btn">
+                <el-button size="large" class="btn" @click="addCart">
                   加入购物车
                 </el-button>
               </div>
