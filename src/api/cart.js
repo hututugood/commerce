@@ -16,3 +16,7 @@ export const delCartAPI = (ids) => {
       }
     })
 }
+//合并本地购物车
+export const mergeCartAPI = (data) => {
+  return request.post('/member/cart/merge',data)
+}

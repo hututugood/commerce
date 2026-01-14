@@ -78,7 +78,8 @@ export const useCartStore = defineStore('cart',()=>{
     delCart,
     singleCheck,
     allCheck,
-    delCartList
+    delCartList,
+    getcartList
   }
 },{
   persist:true
