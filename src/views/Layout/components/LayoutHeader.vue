@@ -1,6 +1,8 @@
 <script setup>
 import { useCategoryStore } from '@/stores/category.js'
 import LayoutCart from '@/views/Layout/components/LayoutCart.vue'
+import { useSearchStore } from '@/stores/search.js' // 引入搜索仓库
+const searchStore = useSearchStore() // 实例化
 const categoryStore = useCategoryStore()
 categoryStore.getCategory()
 </script>
@@ -18,7 +20,19 @@ categoryStore.getCategory()
       </ul>
       <div class="search">
         <i class="iconfont icon-search"></i>
-        <input type="text" placeholder="搜一搜">
+
+        <input
+          type="text"
+          placeholder="搜一搜"
+          :value="searchStore.keyword"
+          @input="e => searchStore.setKeyword(e.target.value)"
+        />
+        <!-- 清空按钮 -->
+          <i
+            v-if="searchStore.isSearch"
+            @click="searchStore.clearSearch"
+            class="iconfont icon-close action-clear"
+        ></i>
       </div>
       <!-- 头部购物车 -->
       <LayoutCart />

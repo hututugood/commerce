@@ -101,21 +101,21 @@ export default {
   emits: ['change'],
   setup (props, { emit }) {
     let pathMap = {}
-    watchEffect(() => {
+    watchEffect(() => { // watchEffect：当 props.goods.skus 变化时自动执行
       // 得到所有字典集合
       pathMap = getPathMap(props.goods.skus)
-      // 组件初始化的时候更新禁用状态
+      // 组件初始化的时候更新禁用状态  props.goods.skus
       initDisabledStatus(props.goods.specs, pathMap)
     })
 
     const clickSpecs = (item, val) => {
-      if (val.disabled) return false
+      if (val.disabled) return false //如果当前规格值被禁用（无库存），直接返回，不做任何处理
       // 选中与取消选中逻辑
       if (val.selected) {
         val.selected = false
       } else {
-        item.values.forEach(bv => { bv.selected = false })
-        val.selected = true
+        item.values.forEach(bv => { bv.selected = false })  // 取消同组其他选择
+        val.selected = true  //自己被选择
       }
       // 点击之后再次更新选中状态
       updateDisabledStatus(props.goods.specs, pathMap)

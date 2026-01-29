@@ -41,6 +41,15 @@ const load = async() => {
   if (res.result.items.length === 0){
     disabled.value = true
   }
+    //  本地存储逻辑：
+  // 先取出旧的本地存储数据（如果没有则初始化为空数组）
+  const localData = JSON.parse(localStorage.getItem('my_goods_storage') || '[]')
+  //  合并并去重（通过商品唯一 ID 去重，防止重复存储）
+  const combinedData = [...res.result.items,...localData]
+  const uniqueData = Array.from(new Map(combinedData.map(item => [item.id, item])).values())
+
+  // 5. 存回本地
+  localStorage.setItem('my_goods_storage', JSON.stringify(uniqueData))
 }
 
 </script>

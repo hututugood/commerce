@@ -1,18 +1,20 @@
 <script setup>
 import { getDetail } from '@/api/detail'
-import { ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { ref,onMounted } from 'vue'
+import { useRoute,onBeforeRouteUpdate } from 'vue-router'
 import DetailHot from '@/views/Detail/components/DetailHot.vue'
 import { useCartStore } from '@/stores/cart'
 import { ElMessage } from 'element-plus'
+
 const cartStore = useCartStore()
 const goods = ref({})
 const route = useRoute()
-const getDetailList = async () => {
- const res = await getDetail(route.params.id)
- console.log(res.result)
-
- goods.value = res.result
+// 接收一个 id 参数
+const getDetailList = async (id) => {
+  // 如果有传参用传参的id，没传参（初始化时）用当前路由的id
+  const targetId = id || route.params.id
+  const res = await getDetail(targetId)
+  goods.value = res.result
 }
 getDetailList()
 let skuObj = {}
@@ -26,6 +28,18 @@ const num = ref(1)
 const cartChange = (num) => {
   console.log(num)
 }
+// 初始化调用
+onMounted(() => {
+  getDetailList()
+  window.scrollTo(0, 0)
+})
+
+// 核心：路由更新钩子必须把 target id 传进去
+onBeforeRouteUpdate((to) => {
+  // 此时 route.params.id 还是旧的，必须用 to.params.id 获取新商品数据
+  getDetailList(to.params.id)
+  window.scrollTo(0, 0)
+})
 //添加购物车
 const addCart = () => {
   if(skuObj.skuId) {
@@ -50,7 +64,7 @@ const addCart = () => {
 
 <template>
   <div class="xtx-goods-page">
-    <div class="container">
+    <div class="container" v-if="goods.details">
       <div class="bread-container">
         <el-breadcrumb separator=">">
           <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
@@ -62,7 +76,7 @@ const addCart = () => {
         </el-breadcrumb>
       </div>
       <!-- 商品信息 -->
-      <div class="info-container">
+      <div class="info-container" >
         <div>
           <div class="goods-info">
             <div class="media">
