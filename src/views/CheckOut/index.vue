@@ -6,6 +6,9 @@ import { useCartStore } from '@/stores/cart'
 import { regionData } from 'element-china-area-data'
 import { addAddressAPI, deleteAddressAPI, editAddressAPI } from '@/api/address'
 import { ElMessage } from 'element-plus'
+
+
+
 const cartStore = useCartStore()
 const router = useRouter()
 const checkInfo = ref({})  // 订单对象
@@ -263,7 +266,7 @@ const submitEditAddress = () => {
                   </a>
                 </td>
                 <td>&yen;{{ i.price }}</td>
-                <td>{{ i.price }}</td>
+                <td>{{ i.count }}</td>
                 <td>&yen;{{ i.totalPrice }}</td>
                 <td>&yen;{{ i.totalPayPrice }}</td>
               </tr>
@@ -761,7 +764,7 @@ const submitEditAddress = () => {
     &.active,
     &:hover {
       border-color: $xtxColor;
-      background: lighten($xtxColor, 50%);
+      background-color: rgba($xtxColor, 0.5);
     }
 
     >ul {

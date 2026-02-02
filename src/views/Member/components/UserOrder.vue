@@ -1,6 +1,10 @@
 <script setup>
 import { getUserOrder } from '@/api/order'
+import { useOrderListCountdown } from '@/composables/useOrderListCountdown'
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
 const orderList = ref([])
 const params = ref({
   orderState:0,
@@ -8,11 +12,47 @@ const params = ref({
   pageSize:2
 })
 const total = ref(0)
-const getOrderList = async() => {
-  const res = await getUserOrder(params.value)
-  orderList.value = res.result.items
-  total.value = res.result.counts
+// const getOrderList = async() => {
+//   const res = await getUserOrder(params.value)
+//   console.log(res.result.items)
+//   // 过滤掉倒计时为-1且订单状态为1的订单
+//   orderList.value = res.result.items.filter( item => !(item.countdown === -1 && item.orderState === 1))
+//   console.log('aaaaaaa',orderList.value)
+
+//   total.value = res.result.counts
+//   // 使用倒计时组合函数
+//   const countdown = useOrderListCountdown(orderList)
+//   countdown.start()
+// }
+const getOrderList = async () => {
+  let page = params.value.page
+  let finalList = []
+  const MAX_PAGE = 5
+
+
+  while (finalList.length === 0 && page <= MAX_PAGE) {
+    const res = await getUserOrder({ ...params.value, page })
+
+    if (!res.result.items || res.result.items.length === 0) {
+      break // 后面没数据了
+    }
+
+    finalList = res.result.items.filter(
+      item => !(item.orderState === 1 && item.countdown === -1)
+    )
+    total.value = res.result.counts
+    page++
+  }
+
+  orderList.value = finalList
+  console.log('ordershi',orderList.value[0])
+
+
+
+  const countdown = useOrderListCountdown(orderList)
+  countdown.start()
 }
+
 getOrderList()
 // tab列表
 const tabTypes = [
@@ -45,6 +85,22 @@ const pageChange = (page) => {
     }
     return stateMap[payState]
   }
+  const formatCountdown = (seconds) => {
+  if (!seconds || seconds <= 0) return ''
+
+  const m = Math.floor(seconds / 60)
+  const s = seconds % 60
+
+  return `${m}分${s.toString().padStart(2, '0')}秒`
+}
+const goDetail = (id) => {
+  router.push(`/member/order/${id}`)
+}
+//添加购物车
+const addCart = (order) => {
+  router.push(`/detail/${order.skus[0].spuId}`)
+
+}
 </script>
 
 <template>
@@ -66,7 +122,7 @@ const pageChange = (page) => {
               <!-- 未付款，倒计时时间还有 -->
               <span class="down-time" v-if="order.orderState === 1">
                 <i class="iconfont icon-down-time"></i>
-                <b>付款截止: {{order.countdown}}</b>
+                <b>付款截止: {{formatCountdown(order.countdown)}}</b>
               </span>
             </div>
             <div class="body">
@@ -114,9 +170,9 @@ const pageChange = (page) => {
                 <el-button v-if="order.orderState === 3" type="primary" size="small">
                   确认收货
                 </el-button>
-                <p><a href="javascript:;">查看详情</a></p>
+                <p><a href="javascript:;" @click="goDetail(order.id)">查看详情</a></p>
                 <p v-if="[2, 3, 4, 5].includes(order.orderState)">
-                  <a href="javascript:;">再次购买</a>
+                  <a href="javascript:;" @click="addCart(order)">再次购买</a>
                 </p>
                 <p v-if="[4, 5].includes(order.orderState)">
                   <a href="javascript:;">申请售后</a>

@@ -1,18 +1,45 @@
 <script setup>
 import { useCartStore } from '@/stores/cart'
+import { useUserStore } from '@/stores/user'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { updateCartAPI, updateCartSelectedByIdsAPI } from '@/api/checkout'
 const router = useRouter()
+const userStore = useUserStore()
 const cartStore = useCartStore()
   // store cartList 数组 无法知道要修改谁的选中状态？
   // 除了selected补充一个用来筛选的参数 - skuId
-const singleCheck = (i,selected) => {
-  console.log(i, selected)
+const singleCheck =async (i,selected) => {
+
   cartStore.singleCheck(i.skuId,selected)
+  // 登录态才调接口
+  if (userStore.userinfo) {
+    await updateCartAPI(i.skuId, { selected })
+  }
 }
+const skuIds = cartStore.cartList.map(item => item.skuId)
+
 //改变的时候 设置单选框的选中和全选的状态一样
 const allCheck = (selected) => {
   cartStore.allCheck(selected)
+  if(userStore.userinfo){
+    updateCartSelectedByIdsAPI(selected, skuIds)
+  }
 }
+const goCheckout = () => {
+  if (cartStore.selectedCount === 0) {
+    ElMessage.warning('请至少选择一件商品')
+    return
+  }
+  router.push('/checkout')
+}
+//改变选择商品的数量
+const changeCount = async (item, count) => {
+  if (userStore.userinfo) {
+    await updateCartAPI(item.skuId, { count })
+  }
+}
+
 </script>
 
 <template>
@@ -52,7 +79,7 @@ const allCheck = (selected) => {
                 <p>&yen;{{ i.price }}</p>
               </td>
               <td class="tc">
-                <el-input-number v-model="i.count" />
+                <el-input-number v-model="i.count" @change="(val) => changeCount(i,val)"/>
               </td>
               <td class="tc">
                 <p class="f16 red">&yen;{{ (i.price * i.count).toFixed(2) }}</p>
@@ -87,7 +114,14 @@ const allCheck = (selected) => {
           <span class="red">¥ {{ cartStore.selectedPrice.toFixed(2) }} </span>
         </div>
         <div class="total">
-          <el-button size="large" type="primary" @click="$router.push('/checkout')">下单结算</el-button>
+          <el-button
+            size="large"
+            type="primary"
+            :disabled="cartStore.selectedCount === 0"
+            @click="goCheckout"
+          >
+            下单结算
+          </el-button>
         </div>
       </div>
     </div>

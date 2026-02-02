@@ -19,3 +19,6 @@ export const getUserOrder = (params) => {
     throw error // 重新抛出错误，让调用方处理
   })
 }
+export const getOrderDetailAPI = (id) => {
+  return request.get(`/member/order/${id}`)
+}
