@@ -2,7 +2,6 @@
 import HomeGoodsItem from '../Home/components/HomeGoodsItem.vue'
 import { useCategory } from './componsables/useCategory'
 import { useBanner } from './componsables/useBanner'
-
 const { bannerList }  = useBanner()
 const { topCategory } = useCategory()
 </script>
